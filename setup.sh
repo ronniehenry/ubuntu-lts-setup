@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# setup.sh — Ubuntu setup, main runner
+#
+# Usage:
+#   ./setup.sh              # interactive, asks before each step
+#   ./setup.sh --yes        # non-interactive, runs everything
+#   ./setup.sh --only 04    # run only module(s) matching the given prefix(es)
+#
+set -uo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/lib/common.sh"
+
+export UBUNTU_NONINTERACTIVE=0
+ONLY_FILTER=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --yes|-y)
+      export UBUNTU_NONINTERACTIVE=1
+      shift
+      ;;
+    --only)
+      ONLY_FILTER+=("$2")
+      shift 2
+      ;;
+    -h|--help)
+      grep '^#' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      log_error "Unknown argument: $1"
+      exit 1
+      ;;
+  esac
+done
+
+require_not_root
+require_ubuntu
+
+MODULES=(
+  "00-system-update.sh:System update (add multiverse repos, apt update, upgrade, autoremove)"
+  "01-system-extras.sh:System extras (UFW firewall, restricted codecs, DVD support)"
+  "02-fonts.sh:Fonts (Inter via apt + Fedora-style rendering)"
+  "03-flatpak.sh:Flatpak support"
+  "04-tools.sh:Prerequisites for Dev Tools"
+  "05-apps.sh:Applications (VLC, Transmission, Embellish, etc.)"
+  "06-zsh.sh:zsh + oh-my-zsh (set as default shell)"
+)
+
+log_section "Ubuntu Setup"
+log_info "Running on: $(lsb_release -ds 2>/dev/null || echo 'unknown distro')"
+
+for entry in "${MODULES[@]}"; do
+  file="${entry%%:*}"
+  desc="${entry#*:}"
+  prefix="${file%%-*}"
+
+  if [[ ${#ONLY_FILTER[@]} -gt 0 ]]; then
+    match=0
+    for f in "${ONLY_FILTER[@]}"; do
+      [[ "$prefix" == "$f" || "$file" == "$f" ]] && match=1
+    done
+    [[ $match -eq 0 ]] && continue
+  fi
+
+  run_module "$desc" "${SCRIPT_DIR}/modules/${file}"
+done
+
+log_section "Done"
+log_info "Some changes may need a logout/login to fully apply."
