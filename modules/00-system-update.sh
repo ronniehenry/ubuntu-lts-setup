@@ -4,7 +4,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${SCRIPT_DIR}/lib/common.sh"
 
-log_section "Add universe repositories"
+log_section "Add universe, multiverse repositories"
 
 # Make sure 'universe' is enabled — it's on by default on Ubuntu, but
 # confirm rather than assume, since the package lives there, not in main.
