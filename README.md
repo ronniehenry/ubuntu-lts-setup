@@ -73,9 +73,14 @@ ubuntu-lts-setup/
 └── modules/        # numbered steps, 00 to 06
 ```
 
-## Adding a module
-
-1. Create `modules/07-name.sh` and source `lib/common.sh` the same way the other modules do.
-2. Add `"07-name.sh:Description"` to the `MODULES` array in `setup.sh`.
-
 After logging out and back in, the font and shell changes take full effect.
+
+## License
+
+MIT License
+
+---
+
+![ShellCheck](https://img.shields.io/badge/ShellCheck-Passing-brightgreen)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-26.04_LTS-orange)
+![License](https://img.shields.io/badge/License-MIT-blue)
