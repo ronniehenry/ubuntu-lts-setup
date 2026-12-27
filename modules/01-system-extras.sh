@@ -22,6 +22,21 @@ else
   log_info "UFW enabled — default policy: deny incoming, allow outgoing"
 fi
 
+log_section "Add universe, multiverse repositories"
+
+# Make sure 'universe' is enabled — it's on by default on Ubuntu, but
+# confirm rather than assume, since the package lives there, not in main.
+if ! grep -rEq '^deb .*universe' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null; then
+  log_info "Enabling the 'universe' repo component"
+  sudo add-apt-repository -y universe
+fi
+
+# Make sure 'multiverse' is enabled
+if ! grep -rEq '^deb .*multiverse' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null; then
+  log_info "Enabling the 'multiverse' repo component"
+  sudo add-apt-repository -y multiverse
+fi
+
 log_section "Restricted extras (MP3, AAC, codecs, Microsoft fonts)"
 
 # Pre-accept the Microsoft TrueType fonts EULA so apt doesn't hang
